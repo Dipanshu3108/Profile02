@@ -190,58 +190,121 @@
 }
 
 
-/* ================================================================= Marquee */
+/* ============================================================== Expertise */
 
-.marquee {
-  display: grid;
-  gap: 12px;
-  padding: 28px 0;
-  overflow: hidden;
-  border-block: 1px solid var(--line);
-  background: var(--bg-raised);
-  mask-image: linear-gradient(90deg, transparent, var(--bg) 10%, var(--bg) 90%, transparent);
-}
-
-.marquee__row {
+.skill-cloud {
   display: flex;
-  width: max-content;
-  animation: marquee 70s linear infinite;
-}
-
-.marquee__row--reverse {
-  animation-direction: reverse;
-  animation-duration: 80s;
-}
-
-.marquee:hover .marquee__row {
-  animation-play-state: paused;
-}
-
-.marquee__track {
-  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  padding-right: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.marquee__item {
-  padding: 8px 16px;
-  border: 1px solid var(--line);
+.skill-tag {
+  --accent-line: var(--mint-a40);
+  --accent-shadow: var(--mint-a18);
+  display: block;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
+  background: none;
+}
+
+.skill-tag--violet {
+  --accent-line: var(--violet-a40);
+  --accent-shadow: var(--violet-a18);
+}
+
+.skill-tag--blue {
+  --accent-line: var(--blue-a40);
+  --accent-shadow: var(--blue-a18);
+}
+
+.skill-tag:focus-visible {
+  border-radius: 999px;
+}
+
+.skill-tag__face {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  padding: 12px 24px;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  background: var(--white-a03);
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 500;
-  color: var(--ink-soft);
+  line-height: 1.4;
   white-space: nowrap;
+  color: var(--ink-soft);
+  transform: translate(var(--pull-x, 0px), calc(var(--pull-y, 0px) + var(--lift, 0px))) scale(var(--grow, 1));
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out), color 0.3s, border-color 0.3s, background-color 0.3s;
 }
 
-.marquee__item--focus {
-  color: var(--bg);
-  background: var(--amber);
+/* A sheen that crosses the tag once on hover. */
+.skill-tag__face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--white-a06), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+
+.skill-tag:hover .skill-tag__face::before,
+.skill-tag:focus-visible .skill-tag__face::before {
+  transform: translateX(100%);
+}
+
+.skill-tag:hover .skill-tag__face,
+.skill-tag:focus-visible .skill-tag__face {
+  --lift: -3px;
+  border-color: var(--accent-line);
+  background-color: var(--white-a06);
+  color: var(--ink);
+  box-shadow: 0 12px 28px var(--accent-shadow);
+}
+
+.skill-tag:active .skill-tag__face {
+  --lift: 0px;
+  --grow: 0.97;
+}
+
+/* Focus skills: amber, tinted at rest and brighter on hover. */
+.skill-tag--amber .skill-tag__face {
+  border-color: var(--amber-a45);
+  background: linear-gradient(135deg, var(--amber-a15), var(--white-a01)) var(--bg-raised);
+  font-weight: 600;
+  color: var(--amber);
+  box-shadow: 0 6px 20px var(--amber-a08);
+}
+
+.skill-tag--amber:hover .skill-tag__face,
+.skill-tag--amber:focus-visible .skill-tag__face {
+  --grow: 1.02;
   border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 12px 32px var(--amber-a35);
 }
 
-@keyframes marquee {
-  to { transform: translateX(-50%); }
+.skill-tag--amber:active .skill-tag__face {
+  --grow: 0.98;
+}
+
+@media (max-width: 620px) {
+  .skill-cloud {
+    gap: 8px;
+  }
+
+  .skill-tag__face {
+    padding: 8px 16px;
+    font-size: 0.95rem;
+  }
 }
 
 /* ================================================================ Sections */
@@ -489,24 +552,154 @@
   gap: 16px;
 }
 
+/* One colour per group: work blue, personal coral, academic violet. */
+.project-slot--work {
+  --hue: var(--blue);
+  --hue-tint: var(--blue-a10);
+  --hue-edge: var(--blue-a22);
+  --hue-edge-hot: var(--blue-a40);
+}
+
+.project-slot--personal {
+  --hue: var(--coral);
+  --hue-tint: var(--coral-a10);
+  --hue-edge: var(--coral-a22);
+  --hue-edge-hot: var(--coral-a40);
+}
+
+.project-slot--academic {
+  --hue: var(--violet);
+  --hue-tint: var(--violet-a10);
+  --hue-edge: var(--violet-a22);
+  --hue-edge-hot: var(--violet-a40);
+}
+
+/* The slot takes the pointer and stays still; only the card inside it tilts. */
+.project-slot {
+  --x: -999px;
+  --y: -999px;
+  perspective: 900px;
+  transition: opacity 0.4s, filter 0.4s;
+}
+
+/* One card open: the rest step back. */
+.project-groups:has(.project-slot.is-active) .project-slot:not(.is-active) {
+  opacity: 0.4;
+  filter: saturate(0.4) blur(1.5px);
+}
+
 .project-card {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  min-height: 300px;
+  height: 100%;
+  min-height: 330px;
   padding: 24px;
   border-radius: 22px;
-  border: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--white-a04), var(--white-a01));
-  overflow: hidden;
-  transition: border-color 0.3s;
+  border: 1px solid var(--hue-edge);
+  background: linear-gradient(165deg, var(--hue-tint), transparent 65%), var(--white-a03);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out, border-color 0.3s, box-shadow 0.4s;
 }
 
-/* One hover signal on the card: the edge lights, and the icon fills. */
-.project-card:hover,
-.project-card:focus-within {
-  border-color: var(--mint-a35);
+/* Edge light: one pointer light shared by every card, so neighbouring borders catch it too. */
+.project-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--x) var(--y), var(--hue), transparent 70%);
+  mask: linear-gradient(var(--bg) 0 0) content-box, linear-gradient(var(--bg) 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+
+.project-groups.is-lit .project-card::after {
+  opacity: 1;
+}
+
+.project-card__layer,
+.project-card__graph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.project-card__layer {
+  overflow: hidden;
+}
+
+.project-card__pixels,
+.project-card__spot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.project-card__spot {
+  background: radial-gradient(280px circle at var(--x) var(--y), var(--hue-tint), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.project-card__graph {
+  z-index: 1;
+  font-family: var(--font-body);
+}
+
+.project-card__top .mono {
+  color: var(--hue);
+}
+
+/* Text passes pointer events through to the card-wide link, even when it floats above it. */
+.project-card__top,
+.project-card h3,
+.project-card__summary,
+.project-card__footer {
+  position: relative;
+  pointer-events: none;
+  transition: transform 0.45s var(--ease-out), opacity 0.3s;
+}
+
+.project-slot:hover .project-card,
+.project-slot:focus-within .project-card {
+  border-color: var(--hue-edge-hot);
+}
+
+.project-slot.is-active .project-card {
+  box-shadow: 0 22px 40px var(--black-a45);
+}
+
+.project-slot.is-active .project-card__spot {
+  opacity: 1;
+}
+
+/* 3D depth: the text floats above the card at different heights. */
+.project-slot.is-active .project-card__top {
+  transform: translateZ(20px);
+}
+
+.project-slot.is-active .project-card h3 {
+  transform: translateZ(40px);
+}
+
+.project-slot.is-active .project-card__footer {
+  transform: translateZ(28px);
+}
+
+/* The summary and chips make way for the skill graph. */
+.project-slot.is-active .project-card__summary,
+.project-slot.is-active .project-card__footer .chip-list {
+  opacity: 0;
 }
 
 .project-card__hit {
@@ -545,9 +738,9 @@
   height: 16px;
 }
 
-.project-card:hover .project-card__icon,
-.project-card:focus-within .project-card__icon {
-  background: var(--mint);
+.project-slot:hover .project-card__icon,
+.project-slot:focus-within .project-card__icon {
+  background: var(--hue);
   color: var(--bg);
 }
 
@@ -586,22 +779,47 @@
   flex: none;
   /* 64px orb, but the row keeps its text height: the orb overhangs into the card's padding. */
   margin: -22px -12px -22px -16px;
+  /* The overhang must not take clicks meant for the line below. */
+  pointer-events: none;
 }
 
 .project-card__action {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--mint);
+  color: var(--hue);
+}
+
+.project-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.project-card__explore {
+  position: relative;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+
+.project-card__explore:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .project-card__links {
   position: relative;
   z-index: 2;
+  pointer-events: auto;
   display: flex;
   gap: 16px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--mint);
+  color: var(--hue);
 }
 
 /* ================================================================ Contact */

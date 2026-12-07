@@ -20,6 +20,7 @@
   --violet: #b79cff;
   --sand: #f1e6cf;
   --amber: #f5c26b;
+  --coral: #ff9d7a; /* personal projects */
   --mint-light: #b6f7dc;
   --pink: #f0a6ff; /* certifications; matches TYPE_COLOR.certification in graphColors.ts */
 
@@ -55,11 +56,24 @@
 
   --amber-a07: rgba(245, 194, 107, 0.07);
   --amber-a08: rgba(245, 194, 107, 0.08);
+  --amber-a15: rgba(245, 194, 107, 0.15);
   --amber-a35: rgba(245, 194, 107, 0.35);
   --amber-a45: rgba(245, 194, 107, 0.45);
 
   --blue-a10: rgba(110, 168, 255, 0.1);
   --blue-a12: rgba(110, 168, 255, 0.12);
+  --blue-a18: rgba(110, 168, 255, 0.18);
+  --blue-a22: rgba(110, 168, 255, 0.22);
+  --blue-a40: rgba(110, 168, 255, 0.4);
+
+  --violet-a10: rgba(183, 156, 255, 0.1);
+  --violet-a18: rgba(183, 156, 255, 0.18);
+  --violet-a22: rgba(183, 156, 255, 0.22);
+  --violet-a40: rgba(183, 156, 255, 0.4);
+
+  --coral-a10: rgba(255, 157, 122, 0.1);
+  --coral-a22: rgba(255, 157, 122, 0.22);
+  --coral-a40: rgba(255, 157, 122, 0.4);
 
   --pink-a06: rgba(240, 166, 255, 0.06);
   --pink-a45: rgba(240, 166, 255, 0.45);
@@ -100,6 +114,7 @@
   --violet: #6a51a8;
   --sand: #8a6a3e;
   --amber: #9a5f0c;
+  --coral: #a8492a;
   --mint-light: #348563;
   --pink: #9c3f8c;
 
@@ -131,11 +146,24 @@
 
   --amber-a07: rgba(154, 95, 12, 0.07);
   --amber-a08: rgba(154, 95, 12, 0.08);
+  --amber-a15: rgba(154, 95, 12, 0.05); /* kept faint: amber text sits on it */
   --amber-a35: rgba(154, 95, 12, 0.3);
   --amber-a45: rgba(154, 95, 12, 0.4);
 
   --blue-a10: rgba(60, 102, 166, 0.08);
   --blue-a12: rgba(60, 102, 166, 0.1);
+  --blue-a18: rgba(60, 102, 166, 0.16);
+  --blue-a22: rgba(60, 102, 166, 0.24);
+  --blue-a40: rgba(60, 102, 166, 0.36);
+
+  --violet-a10: rgba(106, 81, 168, 0.07);
+  --violet-a18: rgba(106, 81, 168, 0.16);
+  --violet-a22: rgba(106, 81, 168, 0.24);
+  --violet-a40: rgba(106, 81, 168, 0.36);
+
+  --coral-a10: rgba(168, 73, 42, 0.06);
+  --coral-a22: rgba(168, 73, 42, 0.24);
+  --coral-a40: rgba(168, 73, 42, 0.36);
 
   --pink-a06: rgba(156, 63, 140, 0.05);
   --pink-a45: rgba(156, 63, 140, 0.4);

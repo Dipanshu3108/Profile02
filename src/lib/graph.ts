@@ -1,8 +1,9 @@
 import type { Content } from '../types';
+import { isPersonal } from './projects';
 
 export type NodeType = 'profile' | 'experience' | 'education' | 'course' | 'project' | 'skill' | 'certification' | 'contact';
 export type EdgeKind =
-  | 'structural' // profile to role, degree, contact
+  | 'structural' // profile to role, degree, contact, personal project
   | 'worked-at' // project to role
   | 'part-of' // course to degree, or project to degree when it has no course
   | 'studied-in' // project to course
@@ -141,6 +142,7 @@ export function buildGraph(content: Content): GraphData {
   addEdge('profile', 'contact', 'structural');
 
   for (const project of content.projects) {
+    if (isPersonal(project)) addEdge('profile', project.id, 'structural');
     if (project.experienceId) addEdge(project.id, project.experienceId, 'worked-at');
     if (project.courseId) {
       addEdge(project.id, project.courseId, 'studied-in');

@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointer
 import { ThinkingOrb } from 'thinking-orbs';
 import type { Content } from '../types';
 import type { GraphData, GraphNode } from '../lib/graph';
+import { isPersonal, projectKindLabel } from '../lib/projects';
 import SkillChips from './SkillChips';
 import CopyEmail from './CopyEmail';
 
@@ -146,7 +147,7 @@ export default function InfoCard({ content, graph, nodeId, onJump, onClear }: In
     const meta = [course && `${course.code}: ${course.name}`, project.team, project.year].filter(Boolean).join(', ');
     body = (
       <>
-        <p className="info-kicker">{project.kind === 'poc' ? 'Proof of concept' : project.experienceId ? 'Work project' : 'Academic project'}</p>
+        <p className="info-kicker">{projectKindLabel(project)}</p>
         <h2>{project.title}</h2>
         <p className="info-lede">{project.summary}</p>
         {meta && <p className="date-range">{meta}</p>}
@@ -157,6 +158,7 @@ export default function InfoCard({ content, graph, nodeId, onJump, onClear }: In
         {role && <NodeLinks nodes={[role]} onJump={onJump} label="Role" />}
         {courseNode && <NodeLinks nodes={[courseNode]} onJump={onJump} label="Course" />}
         {degreeNode && <NodeLinks nodes={[degreeNode]} onJump={onJump} label="Degree" />}
+        {isPersonal(project) && <NodeLinks nodes={connected.filter((item) => item.type === 'profile')} onJump={onJump} label="Built by" />}
       </>
     );
   } else if (node.type === 'skill') {

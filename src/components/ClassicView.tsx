@@ -3,9 +3,11 @@ import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode 
 import { BotAvatar, type BotAvatarType } from 'bot-avatars';
 import type { Content } from '../types';
 import type { Theme } from '../lib/theme';
+import { isPersonal } from '../lib/projects';
 import ProjectCard from './ProjectCard';
+import ProjectLight from './ProjectLight';
 import SkillChips from './SkillChips';
-import SkillMarquee from './SkillMarquee';
+import SkillCloud from './SkillCloud';
 import CopyEmail from './CopyEmail';
 import HeroNetwork from './HeroNetwork';
 import { GraphIcon } from './icons';
@@ -150,9 +152,11 @@ export default function ClassicView({ content, theme, reducedMotion, onOpenInGra
   const [animateHero] = useState(() => !heroHasEntered && !reducedMotion);
   useEffect(() => { heroHasEntered = true; }, []);
 
-  const classicProjects = projects;
-  const workProjects = classicProjects.filter((project) => project.experienceId);
-  const researchProjects = classicProjects.filter((project) => !project.experienceId);
+  const projectGroups = [
+    { title: 'Work projects', items: projects.filter((project) => project.experienceId) },
+    { title: 'Personal projects', items: projects.filter(isPersonal) },
+    { title: 'Research and academic', items: projects.filter((project) => !project.experienceId && !isPersonal(project)) },
+  ].filter((group) => group.items.length > 0);
   const certifications = content.certifications ?? [];
   const courseById = new Map((content.courses ?? []).map((course) => [course.id, course]));
   const nameWords = profile.name.split(' ');
@@ -246,9 +250,11 @@ export default function ClassicView({ content, theme, reducedMotion, onOpenInGra
         </div>
       </section>
 
-      <SkillMarquee skills={skills} />
-
       <div className="sections">
+        <Section id="expertise" title="Expertise">
+          <SkillCloud skills={skills} reducedMotion={reducedMotion} onSelect={(id, event) => onOpenInGraph(id, fromEvent(event))} />
+        </Section>
+
         <Section id="about" title="About">
           <div className={`about${profile.stats?.length ? '' : ' about--solo'}`}>
             <div className="about__text">
@@ -343,22 +349,18 @@ export default function ClassicView({ content, theme, reducedMotion, onOpenInGra
         </Section>
 
         <Section id="projects" title="Projects">
-          <div className="project-group">
-            <h3 className="project-group__title">At {experience[0]?.organization ?? 'work'} <span className="mono">{workProjects.length}</span></h3>
-            <div className="projects-grid">
-              {workProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} skills={skills} onOpenInGraph={onOpenInGraph} reducedMotion={reducedMotion} theme={theme} />
-              ))}
-            </div>
-          </div>
-          <div className="project-group">
-            <h3 className="project-group__title">Research and academic <span className="mono">{researchProjects.length}</span></h3>
-            <div className="projects-grid">
-              {researchProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} skills={skills} course={project.courseId ? courseById.get(project.courseId) : undefined} onOpenInGraph={onOpenInGraph} reducedMotion={reducedMotion} theme={theme} />
-              ))}
-            </div>
-          </div>
+          <ProjectLight>
+            {projectGroups.map((group) => (
+              <div className="project-group" key={group.title}>
+                <h3 className="project-group__title">{group.title} <span className="mono">{group.items.length}</span></h3>
+                <div className="projects-grid">
+                  {group.items.map((project) => (
+                    <ProjectCard key={project.id} project={project} skills={skills} course={project.courseId ? courseById.get(project.courseId) : undefined} onOpenInGraph={onOpenInGraph} reducedMotion={reducedMotion} theme={theme} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </ProjectLight>
         </Section>
 
         <Section

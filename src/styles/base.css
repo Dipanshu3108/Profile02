@@ -566,8 +566,7 @@ main {
   }
 
   /* Loops are switched off, each resting on a still, readable frame. */
-  body::after,
-  .marquee__row {
+  body::after {
     animation: none;
   }
 

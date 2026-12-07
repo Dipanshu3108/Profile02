@@ -267,6 +267,112 @@
       "kind": "poc"
     },
     {
+      "id": "snaprag",
+      "title": "snaprag",
+      "summary": "Local, CPU-only retrieval for RAG: index your documents, then retrieve the relevant chunks.",
+      "highlights": [
+        "Published on PyPI (pip install snaprag), with the embedding model installed by pip.",
+        "Hybrid search combines meaning and keyword matches with reciprocal rank fusion.",
+        "Reads scanned pages and images with OCR, and supports metadata filters and page-level citations for PDFs."
+      ],
+      "githubUrl": "https://github.com/Dipanshu3108/snaprag",
+      "skills": [
+        "python",
+        "rag",
+        "vector-databases",
+        "chunking",
+        "ocr",
+        "chromadb"
+      ]
+    },
+    {
+      "id": "truegraph",
+      "title": "TrueGraph",
+      "summary": "Turns documents into a knowledge graph you can explore and question, with grounded, cited answers.",
+      "highlights": [
+        "Parses PDF, DOCX, PowerPoint and Markdown files.",
+        "Extracts concepts, relationships, keywords and aliases into a knowledge bundle.",
+        "Answers questions using deterministic retrieval and grounded generation.",
+        "Browser UI with interactive 2D and 3D concept graphs."
+      ],
+      "githubUrl": "https://github.com/Dipanshu3108/TrueGraph",
+      "skills": [
+        "python",
+        "knowledge-graphs",
+        "graph-engineering",
+        "llms",
+        "litellm"
+      ]
+    },
+    {
+      "id": "agent-builder",
+      "title": "Agent Builder",
+      "summary": "Describe what you want in plain language and it builds agents, orchestrators and tools, saved only after you approve.",
+      "highlights": [
+        "Builds agents with chosen MCP tools and skills, and orchestrators that run steps in sequence or in parallel.",
+        "Generates new Python MCP tools, tests them and loads them live.",
+        "Stores agents, versions and run traces in MongoDB; model calls go through LiteLLM to Azure OpenAI."
+      ],
+      "githubUrl": "https://github.com/Dipanshu3108/AgentBuilder",
+      "skills": [
+        "python",
+        "ai-agents",
+        "mcp",
+        "litellm",
+        "azure-openai",
+        "mongodb"
+      ]
+    },
+    {
+      "id": "json-viz-studio",
+      "title": "JSON Viz Studio",
+      "summary": "A JSON-first chart builder with strict validation, AI repair and live chart rendering.",
+      "highlights": [
+        "Validates chart JSON as you type and can repair invalid schemas with an LLM.",
+        "Renders bar, line, area, pie, doughnut and scatter charts with Apache ECharts.",
+        "Generates self-contained HTML charts, isolated in a sandboxed frame."
+      ],
+      "githubUrl": "https://github.com/Dipanshu3108/JsonToGraph",
+      "skills": [
+        "python",
+        "llms",
+        "docker",
+        "fastapi",
+        "react",
+        "typescript"
+      ]
+    },
+    {
+      "id": "ai-car-evolution",
+      "title": "AI Car Evolution",
+      "summary": "Small neural networks learn to drive a race track through evolution, with no scripted racing line.",
+      "highlights": [
+        "Each car reads five distance sensors and chooses to turn left, go straight or turn right.",
+        "The best drivers survive and reproduce through crossover and mutation."
+      ],
+      "githubUrl": "https://github.com/Dipanshu3108/AiCarSim",
+      "skills": [
+        "python",
+        "pytorch",
+        "machine-learning",
+        "neuroevolution",
+        "pygame"
+      ]
+    },
+    {
+      "id": "urban-dictionary-lm",
+      "title": "Urban Dictionary Language Model",
+      "summary": "A small Transformer language model trained from scratch on 50K Urban Dictionary rows with a custom BPE tokenizer.",
+      "highlights": [],
+      "githubUrl": "https://github.com/Dipanshu3108/UrbanDictionary_VSLM",
+      "skills": [
+        "python",
+        "pytorch",
+        "nlp",
+        "llms"
+      ]
+    },
+    {
       "id": "agentic-tabular-extraction",
       "title": "Agentic AI for Multimodal Tabular Data Extraction",
       "summary": "An AI agent pipeline that turns web tables and images into structured HTML, CSV and JSON.",
@@ -582,8 +688,18 @@
       "category": "Graphs & retrieval"
     },
     {
+      "id": "chromadb",
+      "label": "ChromaDB",
+      "category": "Graphs & retrieval"
+    },
+    {
       "id": "sql-nosql",
       "label": "SQL & NoSQL",
+      "category": "Cloud & platforms"
+    },
+    {
+      "id": "mongodb",
+      "label": "MongoDB",
       "category": "Cloud & platforms"
     },
     {
@@ -648,6 +764,21 @@
     {
       "id": "streamlit",
       "label": "Streamlit",
+      "category": "Languages & tools"
+    },
+    {
+      "id": "fastapi",
+      "label": "FastAPI",
+      "category": "Languages & tools"
+    },
+    {
+      "id": "react",
+      "label": "React",
+      "category": "Languages & tools"
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript",
       "category": "Languages & tools"
     },
     {
@@ -771,6 +902,11 @@
       "category": "Machine learning & data"
     },
     {
+      "id": "neuroevolution",
+      "label": "Neuroevolution",
+      "category": "Machine learning & data"
+    },
+    {
       "id": "privacy-compliance",
       "label": "Privacy compliance",
       "category": "Languages & tools"
@@ -803,6 +939,11 @@
     {
       "id": "sqlite-room",
       "label": "SQLite/Room",
+      "category": "Mobile & games"
+    },
+    {
+      "id": "pygame",
+      "label": "Pygame",
       "category": "Mobile & games"
     },
     {
