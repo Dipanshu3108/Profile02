@@ -145,6 +145,21 @@
   pointer-events: none;
 }
 
+/* Gesture wording in the hints follows the pointer type. */
+.hint-coarse {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .hint-fine {
+    display: none;
+  }
+
+  .hint-coarse {
+    display: inline;
+  }
+}
+
 /* ------------------------------------------------------------- List view */
 
 .graph-list-a11y:not(:focus-within) {

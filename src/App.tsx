@@ -86,7 +86,7 @@ export default function App() {
         />
         <main id="main-content">
           {view.mode === 'classic' ? (
-            <ClassicView content={content} theme={theme} reducedMotion={reducedMotion} onOpenInGraph={openInGraph} />
+            <ClassicView content={content} graph={graph} theme={theme} reducedMotion={reducedMotion} onOpenInGraph={openInGraph} />
           ) : canRenderWebGL() ? (
             <GraphErrorBoundary onUseClassic={switchToClassic}>
               <Suspense fallback={<div className="graph-layout" />}>

@@ -10,12 +10,15 @@ import SkillChips from './SkillChips';
 import SkillCloud from './SkillCloud';
 import CopyEmail from './CopyEmail';
 import HeroNetwork from './HeroNetwork';
+import HeroGraph from './HeroGraph';
+import type { GraphData } from '../lib/graph';
 import { GraphIcon } from './icons';
 
 type Origin = { x: number; y: number };
 
 interface ClassicViewProps {
   content: Content;
+  graph: GraphData;
   theme: Theme;
   reducedMotion: boolean;
   onOpenInGraph: (nodeId: string | null, origin?: Origin) => void;
@@ -146,7 +149,7 @@ function orderByTop(ids: string[], top: string[] = []): string[] {
   return [...top.filter((id) => ids.includes(id)), ...ids.filter((id) => !topSet.has(id))];
 }
 
-export default function ClassicView({ content, theme, reducedMotion, onOpenInGraph }: ClassicViewProps) {
+export default function ClassicView({ content, graph, theme, reducedMotion, onOpenInGraph }: ClassicViewProps) {
   const { profile, experience, education, projects, skills } = content;
   const focus = (profile.focusSkills ?? []).map((id) => skills.find((skill) => skill.id === id)?.label).filter(Boolean);
   const [animateHero] = useState(() => !heroHasEntered && !reducedMotion);
@@ -167,6 +170,7 @@ export default function ClassicView({ content, theme, reducedMotion, onOpenInGra
     <div className="classic-view">
       <section className="hero" id="top">
         <HeroNetwork reducedMotion={reducedMotion} theme={theme} />
+        <HeroGraph graph={graph} theme={theme} reducedMotion={reducedMotion} onOpen={onOpenInGraph} />
         <div className="hero__inner">
           {focus.length > 0 && (
             <motion.button

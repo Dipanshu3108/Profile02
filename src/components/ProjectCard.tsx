@@ -48,7 +48,7 @@ export default function ProjectCard({ project, skills, course, onOpenInGraph, re
   );
 
   return (
-    <div className={`project-slot project-slot--${group}${active ? ' is-active' : ''}`} {...handlers}>
+    <div className={`project-slot project-slot--${group}${project.kind === 'poc' ? ' project-slot--poc' : ''}${active ? ' is-active' : ''}`} {...handlers}>
       <article className="project-card" ref={cardRef}>
         <span className="project-card__layer" aria-hidden="true">
           <canvas className="project-card__pixels" ref={pixelsRef} />

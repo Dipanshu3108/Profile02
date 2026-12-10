@@ -29,7 +29,7 @@ There is no test suite. Verify with typecheck, build, and the browser.
   - Personal projects shown: snaprag, TrueGraph, Agent Builder, JSON Viz Studio, AI Car Evolution, Urban Dictionary Language Model. The owner turned down the Reddit post analyzer and AI flashcards. They link to GitHub.
   - Project cards are tinted by group: work blue, personal coral (`--coral`), academic violet.
   - Project card hover (chosen from a demo): living skill graph, pixel ripple, edge light, 3D depth, and the other cards dim. Story reveal and title decode were not chosen. The edge light's radial gradient is deliberate. Touch does not trigger it.
-  - Research Bot's starting response time is 1 minute 20 seconds (80s).
+  - Research Bot's starting response time is 2 minutes (120s).
   - Focus skills are `profile.focusSkills` = Knowledge graphs, Graph engineering. They are highlighted in amber (✦) everywhere.
   - Every project card has "Explore in graph". On cards with a GitHub or PDF link it is its own button, and the rest of the card still opens the link.
   - No project gets special visual featuring. Research Bot must not be highlighted over the others.
@@ -59,7 +59,8 @@ There is no test suite. Verify with typecheck, build, and the browser.
 - `src/lib/reveal.ts`: `circularReveal`, the View Transitions circle used by both the mode switch (750 ms) and the theme switch (520 ms, grows from the sun/moon button).
 - `src/App.tsx`: mode and theme switches (both via `circularReveal`), and a lazy-loaded `GraphView` chunk (~420 KB gzip).
 - `src/components/Graph3D.tsx`: the 3D scene. See the gotchas below.
-- `src/components/InfoCard.tsx`: per-type cards. Every connection is clickable.
+- `src/components/InfoCard.tsx`: per-type cards. Every connection is clickable. The phone sheet starts collapsed and opens when a node is selected.
+- `src/components/HeroGraph.tsx`: 2D canvas preview of the real graph beside the hero name (1100px and up), with its own small layout so three.js stays in the lazy chunk. Clicking a node opens it in the graph.
 - `src/components/ClassicView.tsx`, `ProjectCard.tsx` (hover: `lib/useCardHover.ts` and `lib/cardCanvas.ts`; `ProjectLight.tsx` shares one pointer light across all cards), `HeroNetwork.tsx` (2D canvas constellation), `SkillCloud.tsx` (curated: focus + top role skills + skills used in 2+ projects; tags follow the pointer, sheen and lift on hover, and open their node in the graph; no category sub-headings).
 - `src/styles/tokens.css`: design tokens. Plus `base.css`, `classic.css` and `graph.css` (plain CSS, no framework).
 
@@ -89,6 +90,8 @@ There is no test suite. Verify with typecheck, build, and the browser.
 - Charge has `distanceMax(260)`, so loosely tied nodes aren't pushed into space. Check outliers offline with d3-force-3d when changing forces.
 - Bloom is subtle (strength 0.35, threshold 0.82). Labels are kept below the bloom threshold, so they don't glow.
 - Skill and certification labels show on hover or selection only.
+- Where two labels would overlap, the less important one is hidden (`labelRank` in `Graph3D.tsx`); hovering or selecting brings a node's neighbourhood to the front.
+- Selecting a node frames its neighbours too, and a deep-linked node is re-aimed once the layout settles.
 - Labels grow with their distance from the camera (`LABEL_ZOOM_*` in `Graph3D.tsx`) so the zoomed-out view stays readable at about 13px; the reference distance scales with canvas height.
 
 ### Gotchas (learned the hard way)

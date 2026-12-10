@@ -76,12 +76,33 @@ function idOf(end: GLink['source']): string {
   return typeof end === 'object' && end !== null ? String((end as GNode).id) : String(end);
 }
 
+const LABEL_ORDER: NodeType[] = ['profile', 'experience', 'education', 'project', 'contact', 'course', 'skill', 'certification'];
+
+/** Lower wins the space: the pointed-at node, then what it connects to, then by importance. */
+function labelRank(node: GraphNode, activeId: string | null, lit: Set<string> | null): number {
+  if (node.id === activeId) return -2;
+  const type = node.focus ? 0.5 : LABEL_ORDER.indexOf(node.type) + (node.poc ? 0.5 : 0);
+  if (!lit) return type;
+  return lit.has(node.id) ? type : type + 20;
+}
+
 /** Gentle self-illumination; kept low so the bloom pass only catches highlights. */
 function baseGlow(node: GraphNode): number {
   if (node.focus) return 0.55;
   if (node.type === 'profile') return 0.05;
   if (node.type === 'skill') return 0.12;
   return 0.2;
+}
+
+/** Dims everything outside the lit set, or restores it all when nothing is lit. */
+function paintVisual(visual: Visual, lit: Set<string> | null, palette: GraphPalette) {
+  const on = !lit || lit.has(visual.node.id);
+  visual.coreMat.opacity = on ? 1 : 0.1;
+  const glow = baseGlow(visual.node) * palette.glow;
+  visual.coreMat.emissiveIntensity = !on ? glow * 0.3 : lit && visual.node.type === 'skill' ? glow + 0.25 * palette.glow : glow;
+  visual.extras.forEach((extra) => { extra.mat.opacity = extra.base * (on ? 1 : 0.15); });
+  (visual.label.material as THREE.SpriteMaterial).opacity = on ? 1 : 0.12;
+  visual.label.visible = !hoverOnlyLabel(visual.node) || Boolean(lit && on);
 }
 
 function makeVisual(node: GraphNode, theme: Theme): Visual {
@@ -253,6 +274,9 @@ export default function Graph3D({ graph, selectedId, onSelect, visibleTypes, red
     if (!activeId) return null;
     return new Set([activeId, ...(graph.neighbors.get(activeId) ?? [])]);
   }, [activeId, graph]);
+  // Read by nodeThreeObject: a linked selection exists before any node mesh does.
+  const litRef = useRef(lit);
+  litRef.current = lit;
 
   // Resize with the container.
   useEffect(() => {
@@ -369,7 +393,8 @@ export default function Graph3D({ graph, selectedId, onSelect, visibleTypes, red
         size.width,
         size.height,
         desktop ? cardWidth / 2 : 0,
-        desktop ? 0 : size.height * 0.22,
+        // Shifted up only while the sheet covers the lower half.
+        desktop || !selectedId ? 0 : size.height * 0.22,
         size.width,
         size.height,
       );
@@ -379,7 +404,7 @@ export default function Graph3D({ graph, selectedId, onSelect, visibleTypes, red
     // The renderer clears view offsets on its first deferred update, so apply again after it.
     const timer = window.setTimeout(apply, 120);
     return () => window.clearTimeout(timer);
-  }, [api, size.width, size.height]);
+  }, [api, selectedId, size.width, size.height]);
 
   // Hide the loading orb once the layout has mostly settled.
   useEffect(() => {
@@ -427,53 +452,54 @@ export default function Graph3D({ graph, selectedId, onSelect, visibleTypes, red
 
   // Hover/selection dimming on node materials and labels.
   useEffect(() => {
-    visuals.current.forEach((visual) => {
-      const on = !lit || lit.has(visual.node.id);
-      const opacity = on ? 1 : 0.1;
-      visual.coreMat.opacity = opacity;
-      const glow = baseGlow(visual.node) * palette.glow;
-      visual.coreMat.emissiveIntensity = !on ? glow * 0.3 : lit && visual.node.type === 'skill' ? glow + 0.25 * palette.glow : glow;
-      visual.extras.forEach((extra) => { extra.mat.opacity = extra.base * (on ? 1 : 0.15); });
-      const labelMat = visual.label.material as THREE.SpriteMaterial;
-      labelMat.opacity = on ? 1 : 0.12;
-      visual.label.visible = !hoverOnlyLabel(visual.node) || Boolean(lit && on);
-    });
+    visuals.current.forEach((visual) => paintVisual(visual, lit, palette));
     if (reducedMotion) {
       visuals.current.forEach((visual) => visual.group.scale.setScalar(visual.node.id === selectedId ? 1.15 : 1));
     }
   }, [lit, palette, reducedMotion, selectedId, theme]);
 
-  // Fly the camera to the selected node.
+  // Fly the camera to a node, backing off far enough to keep its neighbours in the frame.
+  const flyTo = useCallback((id: string) => {
+    const fg = fgRef.current;
+    const node = data.nodes.find((item) => item.id === id);
+    if (!fg || !node) return;
+    const { x = 0, y = 0, z = 0 } = node;
+    const spans = [...(graph.neighbors.get(id) ?? [])]
+      .map((other) => data.nodes.find((item) => item.id === other))
+      .map((other) => Math.hypot((other?.x ?? x) - x, (other?.y ?? y) - y, (other?.z ?? z) - z))
+      .sort((p, q) => p - q);
+    const reach = spans[Math.floor(spans.length * 0.75)] ?? 0;
+    const distance = Math.min(320, Math.max(220, reach * 3)) * (size.width < 860 ? 1.15 : 1);
+    const camera = fg.camera().position;
+    const dx = camera.x - x;
+    const dy = camera.y - y;
+    const dz = camera.z - z;
+    const len = Math.hypot(dx, dy, dz) || 1;
+    fg.cameraPosition(
+      { x: x + (dx / len) * distance, y: y + (dy / len) * distance, z: z + (dz / len) * distance },
+      { x, y, z },
+      reducedMotion ? 0 : 1200,
+    );
+  }, [data, graph, reducedMotion, size.width]);
+  const flyToRef = useRef(flyTo);
+  flyToRef.current = flyTo;
+
   useEffect(() => {
-    const fg = api;
-    if (!fg || !selectedId) return;
+    if (!api || !selectedId) return;
     let attempts = 0;
     let timer = 0;
     const fly = () => {
       const node = data.nodes.find((item) => item.id === selectedId);
-      if (!node) return;
-      if (!Number.isFinite(node.x) && attempts < 10) {
+      if (node && !Number.isFinite(node.x) && attempts < 10) {
         attempts += 1;
         timer = window.setTimeout(fly, 250);
         return;
       }
-      const { x = 0, y = 0, z = 0 } = node;
-      const camera = fg.camera().position;
-      const dx = camera.x - x;
-      const dy = camera.y - y;
-      const dz = camera.z - z;
-      const len = Math.hypot(dx, dy, dz) || 1;
-      const narrow = size.width < 860;
-      const distance = (70 + node.size * 9) * (narrow ? 1.9 : 1);
-      fg.cameraPosition(
-        { x: x + (dx / len) * distance, y: y + (dy / len) * distance, z: z + (dz / len) * distance },
-        { x, y, z },
-        reducedMotion ? 0 : 1200,
-      );
+      flyTo(selectedId);
     };
     timer = window.setTimeout(fly, hasSettledOnce ? 0 : 600);
     return () => window.clearTimeout(timer);
-  }, [api, data, reducedMotion, selectedId, size.width]);
+  }, [api, data, flyTo, selectedId]);
 
   const unpinAll = useCallback(() => {
     for (const node of data.nodes) {
@@ -541,12 +567,17 @@ export default function Graph3D({ graph, selectedId, onSelect, visibleTypes, red
     if (existing && existing.theme === theme) return existing.group;
     if (existing) disposeVisual(existing);
     const visual = makeVisual(node as GraphNode, theme);
+    if (litRef.current) paintVisual(visual, litRef.current, GRAPH_PALETTE[theme]);
     visuals.current.set(String(node.id), visual);
     return visual.group;
   }, [theme]);
 
+  const activeRef = useRef(activeId);
+  activeRef.current = activeId;
+
   // Keep labels readable from far away: each frame, size every visible label by its own distance
-  // from the camera, touching only the ones whose factor actually changed.
+  // from the camera, touching only the ones whose factor actually changed. Where two would print
+  // over each other, the less important one steps aside (material.visible, so hover still works).
   useEffect(() => {
     const fg = api;
     if (!fg) return;
@@ -557,17 +588,36 @@ export default function Graph3D({ graph, selectedId, onSelect, visibleTypes, red
     const reference = LABEL_ZOOM_REF * Math.max(0.5, (size.height || LABEL_ZOOM_HEIGHT) / LABEL_ZOOM_HEIGHT);
     let frame = 0;
     const tick = () => {
+      const shown: Visual[] = [];
       visuals.current.forEach((visual) => {
-        if (!visual.label.visible) return;
+        if (!visual.label.visible || !visual.group.visible) return;
         visual.group.getWorldPosition(at);
         const factor = Math.min(LABEL_ZOOM_MAX, Math.max(1, camera.position.distanceTo(at) / reference));
         if (Math.abs(factor - visual.labelZoom) > 0.02) applyLabelZoom(visual, factor);
+        shown.push(visual);
       });
+      shown.sort((p, q) => labelRank(p.node, activeRef.current, litRef.current) - labelRank(q.node, activeRef.current, litRef.current));
+      // Pixels per world unit at distance 1.
+      const focal = size.height / 2 / Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360);
+      const taken: { x: number; y: number; w: number; h: number }[] = [];
+      for (const visual of shown) {
+        const { label, group } = visual;
+        label.getWorldPosition(at);
+        const ppu = (focal / camera.position.distanceTo(at)) * group.scale.x;
+        at.project(camera);
+        const material = label.material as THREE.SpriteMaterial;
+        // A label already showing needs a little more overlap to be dropped, which stops flicker.
+        const slack = material.visible ? 0.8 : 1;
+        const box = { x: ((at.x + 1) / 2) * size.width, y: ((1 - at.y) / 2) * size.height, w: label.scale.x * ppu * slack, h: label.scale.y * ppu * slack };
+        const clash = taken.some((other) => Math.abs(other.x - box.x) * 2 < other.w + box.w && Math.abs(other.y - box.y) * 2 < other.h + box.h);
+        material.visible = !clash;
+        if (!clash) taken.push(box);
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [api, size.height]);
+  }, [api, size.height, size.width]);
 
   const linkLit = useCallback((link: GLink) => {
     if (!lit || !activeId) return false;
@@ -667,7 +717,9 @@ export default function Graph3D({ graph, selectedId, onSelect, visibleTypes, red
             // every tick, which would undo Reset's slide back to the root. The links keep the graph together.
             fgRef.current?.d3Force('center', null);
             unpinAll();
-            if (!selectedRef.current) fitAll(reducedMotion ? 0 : 900);
+            // A linked node was still moving when the camera first flew to it, so aim again.
+            if (selectedRef.current) flyToRef.current(selectedRef.current);
+            else fitAll(reducedMotion ? 0 : 900);
           }}
           onNodeDrag={() => {
             // Grabbing a node mid-reset stops the glide and frees the rest of the graph.

@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ThinkingOrb } from 'thinking-orbs';
 import type { Content } from '../types';
 import type { GraphData, GraphNode } from '../lib/graph';
@@ -54,7 +54,9 @@ function ExternalLinks({ githubUrl, pdfUrl }: { githubUrl?: string; pdfUrl?: str
 }
 
 export default function InfoCard({ content, graph, nodeId, onJump, onClear }: InfoCardProps) {
-  const [expanded, setExpanded] = useState(true);
+  // The phone sheet stays down until there is something to show, so the graph gets the screen.
+  const [expanded, setExpanded] = useState(() => Boolean(nodeId));
+  useEffect(() => setExpanded(Boolean(nodeId)), [nodeId]);
   const [dragOffset, setDragOffset] = useState<number | null>(null);
   const drag = useRef<{ startY: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
@@ -92,7 +94,7 @@ export default function InfoCard({ content, graph, nodeId, onJump, onClear }: In
       <div className="info-empty">
         <ThinkingOrb state="composing" size={64} theme="auto" />
         <p className="info-empty__title">Select a node to see details.</p>
-        <p>Shapes are types and lines are connections. Drag to orbit, scroll to zoom.</p>
+        <p>Shapes are types and lines are connections. Drag to orbit, <span className="hint-fine">scroll</span><span className="hint-coarse">pinch</span> to zoom.</p>
       </div>
     );
   } else if (node.type === 'profile') {
@@ -240,7 +242,7 @@ export default function InfoCard({ content, graph, nodeId, onJump, onClear }: In
         }}
       >
         <span className="info-card__grip" aria-hidden="true" />
-        <span>{node ? node.fullLabel : 'Node details'}</span>
+        <span>{node ? node.fullLabel : 'Tap a node for details'}</span>
       </button>
       <div className="info-card__scroll">
         {node && <button type="button" className="info-card__clear" onClick={onClear}>Clear selection</button>}

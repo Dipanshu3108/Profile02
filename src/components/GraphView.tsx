@@ -64,7 +64,7 @@ export default function GraphView({ content, graph, selectedId, onSelect, reduce
             <button type="button" className="graph-tool" onClick={reset}>Reset view</button>
           </div>
         </div>
-        <p className="graph-hint" aria-hidden="true">Drag to orbit, scroll to zoom, click a node</p>
+        <p className="graph-hint" aria-hidden="true">Drag to orbit, <span className="hint-fine">scroll to zoom, click</span><span className="hint-coarse">pinch to zoom, tap</span> a node</p>
         {/* Text alternative for screen readers, kept out of the Tab order; keyboard users have arrow-key navigation in the canvas. */}
         <div className="graph-list-a11y">
           <GraphList graph={graph} visibleTypes={visibleTypes} onJump={onSelect} />

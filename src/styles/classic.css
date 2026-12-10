@@ -23,6 +23,61 @@
   z-index: -1;
 }
 
+/* The graph preview takes the space to the right of the name, on screens wide enough for both. */
+.hero__graph {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  /* Keeps the name on two lines when short screens shrink it, clear of the preview. */
+  .hero .hero__name {
+    max-width: 6em;
+  }
+
+  .hero__graph {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    top: 104px;
+    bottom: 56px;
+    left: calc(50% + 190px);
+    width: min(640px, calc(50% - 214px));
+    height: calc(100% - 160px);
+    cursor: pointer;
+  }
+
+  /* The drifting dots fade out behind the preview, so the two don't read as one thing. */
+  .hero__network {
+    mask-image: linear-gradient(90deg, var(--bg) 45%, transparent 90%);
+  }
+}
+
+/* Short screens (a laptop with browser toolbars): the name follows the height too. */
+@media (min-width: 621px) and (max-height: 760px) {
+  .hero {
+    padding-top: 100px;
+    padding-bottom: 32px;
+  }
+
+  .hero .focus-badge {
+    margin-bottom: 16px;
+  }
+
+  .hero .hero__name {
+    font-size: clamp(3.4rem, min(13vw, 20svh), 11.5rem);
+  }
+
+  .hero .hero__headline {
+    max-width: 44ch;
+    margin-top: 20px;
+    font-size: 1.15rem;
+  }
+
+  .hero .hero__actions {
+    margin-top: 24px;
+  }
+}
+
 .hero__inner {
   position: relative;
   width: 100%;
@@ -316,7 +371,10 @@
 }
 
 .section {
-  padding: clamp(80px, 12vw, 160px) 0 0;
+  --section-space: clamp(80px, 12vw, 160px);
+  padding: var(--section-space) 0 0;
+  /* Menu links land on the heading, not on the space above it. */
+  scroll-margin-top: calc(16px - var(--section-space));
 }
 
 .section__head {
@@ -375,6 +433,7 @@
   height: 100%;
   min-height: 160px;
   padding: 24px;
+  container-type: inline-size;
   text-align: left;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -390,7 +449,8 @@
 
 .stat__value {
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  /* Capped by the tile's own width, so the longest value stays on one line. */
+  font-size: min(clamp(1.7rem, 3vw, 2.4rem), 15cqi);
   font-weight: 650;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -806,6 +866,13 @@
   pointer-events: auto;
 }
 
+/* A 44px-tall tap area around the 22px row, without moving anything. */
+.project-card__explore::after {
+  content: '';
+  position: absolute;
+  inset: -11px -8px;
+}
+
 .project-card__explore:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -894,6 +961,17 @@
 
   .project-card {
     min-height: 0;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .project-card h3 {
+    font-size: 1.2rem;
+  }
+
+  /* Proofs of concept are shorter on phones; their skills are one tap away in the graph. */
+  .project-slot--poc .chip-list {
+    display: none;
   }
 
   .education__row {

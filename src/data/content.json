@@ -20,7 +20,7 @@
     "status": "AI/ML Engineer at Evalueserve",
     "stats": [
       {
-        "value": "80s → <20s",
+        "value": "120s → <20s",
         "label": "Research Bot end-to-end response time after pipeline optimization",
         "projectId": "research-bot"
       },
@@ -51,7 +51,7 @@
       "highlights": [
         "Built an end-to-end knowledge graph ingestion pipeline that turns raw documents into a graph, plus a retrieval pipeline with graph expansion and custom ranking that returns accurate context.",
         "Designed the MCP architecture and prototype flow for the AI Foundation pipelines, converting solutions into MCP servers with FastMCP and exposing and running them in Langflow.",
-        "Cut Research Bot end-to-end response time from 1 minute 20 seconds to under 20 seconds by optimizing the pipeline.",
+        "Cut Research Bot end-to-end response time from 2 minutes to under 20 seconds by optimizing the pipeline.",
         "Lowered token costs by improving context selection so the model receives only relevant, accurate context.",
         "Designed reusable end-to-end ML architecture and built multi-agent no-code workflows using plain Python and LiteLLM."
       ],
@@ -148,7 +148,7 @@
       "title": "Research Bot",
       "summary": "Agentic Q&A pipelines with LangGraph and Graph RAG, optimized for latency, cost and answer quality.",
       "highlights": [
-        "Cut end-to-end response time from 1 minute 20 seconds to under 20 seconds by optimizing the pipeline.",
+        "Cut end-to-end response time from 2 minutes to under 20 seconds by optimizing the pipeline.",
         "Lowered token costs by improving context selection so the model receives only relevant, accurate context.",
         "Built agentic Q&A and parameter extraction pipelines with LangGraph for multi-step reasoning and orchestration.",
         "Added Graph RAG to improve answer quality with both raw context and relationship data."
