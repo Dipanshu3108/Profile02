@@ -364,7 +364,41 @@
 
 /* ================================================================ Sections */
 
+/* Pixel art in the margins (PixelScenery). It sits over the page ground and under the text. */
+.scenery__side {
+  position: fixed;
+  bottom: 0;
+  z-index: 0;
+  max-width: none;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(48px);
+  transition: opacity 0.9s var(--ease-out), transform 1.2s var(--ease-out);
+}
+
+.scenery__side--left {
+  left: 0;
+}
+
+.scenery__side--right {
+  right: 0;
+}
+
+.scenery.is-shown .scenery__side {
+  opacity: 1;
+  transform: none;
+}
+
+@media print {
+  .scenery {
+    display: none;
+  }
+}
+
 .sections {
+  position: relative;
+  z-index: 1;
   max-width: var(--max);
   margin: 0 auto;
   padding: 0 var(--gutter);

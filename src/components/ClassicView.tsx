@@ -11,6 +11,7 @@ import SkillCloud from './SkillCloud';
 import CopyEmail from './CopyEmail';
 import HeroNetwork from './HeroNetwork';
 import HeroGraph from './HeroGraph';
+import PixelScenery from './PixelScenery';
 import type { GraphData } from '../lib/graph';
 import { GraphIcon } from './icons';
 
@@ -253,6 +254,8 @@ export default function ClassicView({ content, graph, theme, reducedMotion, onOp
           </motion.div>
         </div>
       </section>
+
+      <PixelScenery theme={theme} reducedMotion={reducedMotion} />
 
       <div className="sections">
         <Section id="expertise" title="Expertise">
