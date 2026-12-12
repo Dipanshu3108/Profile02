@@ -13,7 +13,7 @@ import { GRAPH_PALETTE, type GraphPalette } from './graphColors';
 type GNode = NodeObject<GraphNode>;
 type GLink = LinkObject<GraphNode, { kind: EdgeKind; id: string; faint: boolean }>;
 
-const LINK_DISTANCE: Record<EdgeKind, number> = {
+export const LINK_DISTANCE: Record<EdgeKind, number> = {
   structural: 80,
   'worked-at': 55,
   'part-of': 45,

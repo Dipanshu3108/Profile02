@@ -9,7 +9,7 @@ import { useTheme, type Theme } from './lib/theme';
 import { circularReveal, type Origin } from './lib/reveal';
 import Header from './components/Header';
 import ClassicView from './components/ClassicView';
-import GraphErrorBoundary, { canRenderWebGL, GraphUnavailable } from './components/GraphErrorBoundary';
+import GraphErrorBoundary from './components/GraphErrorBoundary';
 
 const loadGraph = () => import('./components/GraphView');
 const GraphView = lazy(loadGraph);
@@ -87,7 +87,8 @@ export default function App() {
         <main id="main-content">
           {view.mode === 'classic' ? (
             <ClassicView content={content} graph={graph} theme={theme} reducedMotion={reducedMotion} onOpenInGraph={openInGraph} />
-          ) : canRenderWebGL() ? (
+          ) : (
+            // GraphView picks the 3D or the flat 2D stage itself, so the graph works without WebGL.
             <GraphErrorBoundary onUseClassic={switchToClassic}>
               <Suspense fallback={<div className="graph-layout" />}>
                 <GraphView
@@ -100,8 +101,6 @@ export default function App() {
                 />
               </Suspense>
             </GraphErrorBoundary>
-          ) : (
-            <GraphUnavailable onUseClassic={switchToClassic} />
           )}
         </main>
         <footer className="site-footer">

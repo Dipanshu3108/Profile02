@@ -17,6 +17,7 @@
     "motion": "^14.14.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-force-graph-2d": "^1.29.3",
     "react-force-graph-3d": "^1.29.2",
     "thinking-orbs": "^0.3.2",
     "three": "^0.187.0",
