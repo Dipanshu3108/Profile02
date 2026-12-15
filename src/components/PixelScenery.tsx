@@ -21,6 +21,8 @@ interface Size {
   zoom: number;
   /** How far the walk on the left descends, in art pixels. */
   climb: number;
+  /** No real margin: the art sits faintly behind the text instead of beside it. */
+  faint: boolean;
 }
 
 /** Where the scenery appears and the walk begins. */
@@ -30,8 +32,10 @@ const endScroll = () => Math.max(startScroll() + 1, document.documentElement.scr
 function measure(): Size | null {
   const view = document.documentElement.clientWidth;
   const gutter = Math.min(56, Math.max(16, view * 0.04));
-  const room = Math.max(0, view - COLUMN) / 2 + gutter;
-  if (room < MIN_ROOM) return null;
+  const margin = Math.max(0, view - COLUMN) / 2 + gutter;
+  // Narrow screens have no margin, so the art goes behind the text, dimmed.
+  const faint = margin < MIN_ROOM;
+  const room = faint ? Math.max(120, view * 0.4) : margin;
   const dpr = window.devicePixelRatio || 1;
   const zoom = Math.max(1, Math.round((room >= 290 ? 3 : 2) * dpr)) / dpr;
   const walk = ((endScroll() - startScroll()) * 0.3) / zoom;
@@ -40,13 +44,14 @@ function measure(): Size | null {
     height: Math.ceil(window.innerHeight / zoom),
     zoom,
     climb: Math.max(300, Math.min(1400, Math.round(walk / 100) * 100)),
+    faint,
   };
 }
 
 /**
  * Pixel art in the two empty margins of Classic view: one world, at night in the dark theme and by
  * day in the light one. It stays out of the hero, whose graph preview already fills that space, and
- * is absent on screens without margins. Purely decorative.
+ * sits faintly behind the text on screens without margins. Purely decorative.
  */
 export default function PixelScenery({ theme, reducedMotion }: { theme: Theme; reducedMotion: boolean }) {
   const [size, setSize] = useState<Size | null>(measure);
@@ -58,7 +63,7 @@ export default function PixelScenery({ theme, reducedMotion }: { theme: Theme; r
     const onResize = () => {
       const next = measure();
       setSize((current) =>
-        current && next && current.width === next.width && current.height === next.height && current.zoom === next.zoom && current.climb === next.climb
+        current && next && current.width === next.width && current.height === next.height && current.zoom === next.zoom && current.climb === next.climb && current.faint === next.faint
           ? current
           : next);
     };
@@ -130,7 +135,7 @@ export default function PixelScenery({ theme, reducedMotion }: { theme: Theme; r
   if (!size) return null;
   const style = { width: size.width * size.zoom, height: size.height * size.zoom };
   return (
-    <div className={`scenery${shown ? ' is-shown' : ''}`} aria-hidden="true">
+    <div className={`scenery${shown ? ' is-shown' : ''}${size.faint ? ' is-faint' : ''}`} aria-hidden="true">
       <canvas ref={leftRef} className="scenery__side scenery__side--left" width={size.width} height={size.height} style={style} />
       <canvas ref={rightRef} className="scenery__side scenery__side--right" width={size.width} height={size.height} style={style} />
     </div>

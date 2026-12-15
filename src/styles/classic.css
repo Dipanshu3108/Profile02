@@ -390,6 +390,10 @@
   transform: none;
 }
 
+.scenery.is-faint.is-shown .scenery__side {
+  opacity: 0.35;
+}
+
 @media print {
   .scenery {
     display: none;
