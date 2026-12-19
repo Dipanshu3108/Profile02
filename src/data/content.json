@@ -267,22 +267,24 @@
       "kind": "poc"
     },
     {
-      "id": "snaprag",
-      "title": "snaprag",
-      "summary": "Local, CPU-only retrieval for RAG: index your documents, then retrieve the relevant chunks.",
+      "id": "flowspec",
+      "title": "FlowSpec",
+      "summary": "A config-driven framework and visual studio for building, validating and running multi-agent AI workflows from a JSON graph that also works as a base template for other frameworks.",
       "highlights": [
-        "Published on PyPI (pip install snaprag), with the embedding model installed by pip.",
-        "Hybrid search combines meaning and keyword matches with reciprocal rank fusion.",
-        "Reads scanned pages and images with OCR, and supports metadata filters and page-level citations for PDFs."
+        "Runs JSON agent graphs on LangGraph, with parallel agents, merge points, conditional routing and bounded loops.",
+        "Exposes nested sub-agents and MCP servers as tools, with a different OpenAI-compatible model per agent.",
+        "The JSON is a base template that can be converted for Langflow, Google ADK, CrewAI, AutoGen and the OpenAI Agents SDK.",
+        "Validates the graph before a run, with a FastAPI streaming API and a drag-and-drop React Flow Studio."
       ],
-      "githubUrl": "https://github.com/Dipanshu3108/snaprag",
+      "githubUrl": "https://github.com/Dipanshu3108/FlowSpec",
       "skills": [
         "python",
-        "rag",
-        "vector-databases",
-        "chunking",
-        "ocr",
-        "chromadb"
+        "ai-agents",
+        "langgraph",
+        "langchain",
+        "mcp",
+        "fastapi",
+        "react"
       ]
     },
     {
@@ -302,6 +304,25 @@
         "graph-engineering",
         "llms",
         "litellm"
+      ]
+    },
+    {
+      "id": "snaprag",
+      "title": "snaprag",
+      "summary": "Local, CPU-only retrieval for RAG: index your documents, then retrieve the relevant chunks.",
+      "highlights": [
+        "Published on PyPI (pip install snaprag), with the embedding model installed by pip.",
+        "Hybrid search combines meaning and keyword matches with reciprocal rank fusion.",
+        "Reads scanned pages and images with OCR, and supports metadata filters and page-level citations for PDFs."
+      ],
+      "githubUrl": "https://github.com/Dipanshu3108/snaprag",
+      "skills": [
+        "python",
+        "rag",
+        "vector-databases",
+        "chunking",
+        "ocr",
+        "chromadb"
       ]
     },
     {

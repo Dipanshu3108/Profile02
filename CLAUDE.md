@@ -26,7 +26,7 @@ There is no test suite. Verify with typecheck, build, and the browser.
 - **Content changes need approval first:** show the exact wording and wait for the owner's yes before editing `content.json`.
 - **Owner decisions to respect:**
   - Projects are shown in three groups, in this order: Work projects (proofs of concept included), Personal projects, Research and academic.
-  - Personal projects shown: snaprag, TrueGraph, Agent Builder, JSON Viz Studio, AI Car Evolution, Urban Dictionary Language Model. The owner turned down the Reddit post analyzer and AI flashcards. They link to GitHub.
+  - Personal projects shown: FlowSpec, TrueGraph, snaprag, Agent Builder, JSON Viz Studio, AI Car Evolution, Urban Dictionary Language Model. The owner turned down the Reddit post analyzer and AI flashcards. They link to GitHub.
   - Project cards are tinted by group: work blue, personal coral (`--coral`), academic violet.
   - Project card hover (chosen from a demo): living skill graph, pixel ripple, edge light, 3D depth, and the other cards dim. Story reveal and title decode were not chosen. The edge light's radial gradient is deliberate. Touch does not trigger it.
   - Research Bot's starting response time is 2 minutes (120s).
